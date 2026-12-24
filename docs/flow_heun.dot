@@ -1,0 +1,10 @@
+digraph G { graph [fontname="DejaVu Sans",dpi=130,nodesep=0.35,ranksep=0.32]; node [fontname="DejaVu Sans",fontsize=11,style=filled,fillcolor="#eef3f8"]; edge [fontname="DejaVu Sans",fontsize=10];
+ s [label="Початок",shape=oval,fillcolor="#d5e8d4"];
+ i [label="Ввід f(x, y), x₀, y₀, xₖ, n",shape=parallelogram];
+ h [label="h = (xₖ − x₀) / n;  i = 0;  xᵢ = x₀;  yᵢ = y₀",shape=box];
+ c [label="i < n ?",shape=diamond,fillcolor="#fff2cc"];
+ b [label="k₁ = f(xᵢ, yᵢ)\nỹ = yᵢ + h·k₁   (предиктор)\nk₂ = f(xᵢ + h, ỹ)\ny(i+1) = yᵢ + h·(k₁ + k₂)/2   (коректор)",shape=box,fillcolor="#fdf6e3"];
+ u [label="x(i+1) = x₀ + (i+1)·h;  i = i + 1",shape=box];
+ o [label="Вивід таблиці (xᵢ, yᵢ, y_точн, |похибка|); експорт CSV",shape=parallelogram];
+ f [label="Кінець",shape=oval,fillcolor="#f8cecc"];
+ s->i->h->c; c->b [label="так"]; b->u; u->c; c->o [label="ні"]; o->f; }

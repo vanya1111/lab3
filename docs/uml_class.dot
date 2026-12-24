@@ -1,0 +1,12 @@
+digraph G { graph [fontname="DejaVu Sans",dpi=130,rankdir=BT,nodesep=0.45,ranksep=0.6]; node [fontname="DejaVu Sans",fontsize=10,shape=record,style=filled,fillcolor="#fffbe6"]; edge [fontname="DejaVu Sans",fontsize=9];
+ ST [label="{«abstract»\nStrategy|+ id: string\l+ name: string\l+ order: number\l|+ step(f, x, y, h): StepResult\l+ amplification(z): number\l}",fillcolor="#eef3f8"];
+ EU [label="{Euler|order = 1\l|+ step(f, x, y, h)\l+ amplification(z) = 1 + z\l}"]; HE [label="{Heun|order = 2\l|+ step(f, x, y, h)\l+ amplification(z) = 1 + z + z²/2\l}"]; RK [label="{RK4|order = 4\l|+ step(f, x, y, h)\l+ amplification(z) = Σ zᵏ/k!\l}"];
+ NW [label="{«новий метод»\nMidpoint …|order = 2\l|+ step(f, x, y, h)\l}",fillcolor="#e8f4e8"];
+ RG [label="{Registry|- map: Map\l|+ register(s)\l+ unregister(id)\l+ get(id)\l+ list()\l}"];
+ SV [label="{Solver (контекст)|+ integrate(strategy, F, x₀, Y₀, xₖ, n)\l+ solve(strategy, problem, n)\l+ errors(problem, sol)\l+ orderStudy(problem, ids, ns)\l}"];
+ PR [label="{Problem|+ fSrc, exactSrc\l+ x₀, y₀, xₖ\l+ f(x, y), exact(x), F(x, Y)\l}"]; PA [label="{ExprParser|+ compileExpr(src): (x, y) → number\l}"];
+ LV [label="{LotkaVolterra|+ F(t, Y), H(Y)\l+ equilibrium\l}"]; PL [label="{Plot|+ draw(spec, view)\l+ autoView(spec)\l}"];
+ AP [label="{App|- S: state\l|+ compute(n)\l+ render(now)\l+ exportCSV()\l}",fillcolor="#e8f4e8"];
+ EU->ST [arrowhead=empty]; HE->ST [arrowhead=empty]; RK->ST [arrowhead=empty]; NW->ST [arrowhead=empty,style=dashed];
+ RG->ST [label="1..*",arrowhead=odiamond]; SV->ST [label="uses",arrowhead=vee]; PR->PA [label="uses",arrowhead=vee]; SV->PR [arrowhead=vee]; LV->SV [style=invis];
+ AP->RG [arrowhead=vee,label="list/get"]; AP->SV [arrowhead=vee]; AP->PR [arrowhead=vee]; AP->PL [arrowhead=vee]; AP->LV [arrowhead=vee]; }
