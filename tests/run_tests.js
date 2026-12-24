@@ -36,6 +36,10 @@ ok(R.list().map(s => s.order).join() === '1,2,4', 'Strategy: порядки 1, 2
   ok(near(e.y[1], 0) && near(e.y[2], 0.064), `Ейлер, варіант 10, h = 0,4: y₁ = 0, y₂ = 0,064 (отримано ${e.y[2]})`);
   const s = ODE.solve(S('rk4'), V, 20); ok(s.xs.length === 21 && s.xs[20] === 2 && s.xs[0] === 0, 'solve: n+1 вузлів, x₀ = 0, xₙ = 2 точно'); }
 
+// --- Ефективність: кількість обчислень f на крок (Ейлер 1, Хойн 2, РК4 4) ---
+{ const cnt = id => { let c = 0; const P = ODE.makeProblem({ f: 'x - y', x0: 0, y0: 1, xEnd: 1 }), F = P.F; ODE.integrate(S(id), (x, y) => { c++; return F(x, y); }, 0, [1], 1, 10); return c / 10; };
+  ok(cnt('euler') === 1 && cnt('heun') === 2 && cnt('rk4') === 4, `Обчислень f на крок: Ейлер ${cnt('euler')}, Хойн ${cnt('heun')}, РК4 ${cnt('rk4')} (очікується 1; 2; 4)`); }
+
 // --- Порядок точності: e(h)/e(h/2) ---
 const study = ODE.orderStudy(V, ['euler', 'heun', 'rk4'], [5, 10, 20, 40, 80, 160, 320]);
 { const last = id => study[id].ratioMax[study[id].ratioMax.length - 1];

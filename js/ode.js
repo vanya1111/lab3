@@ -49,7 +49,7 @@
   class RK4 extends Strategy {
     constructor() { super('rk4', 'Рунге–Кутта 4', 4); }
     step(f, x, y, h) {
-      const y2 = addv(y, f(x, y), h / 2), k1 = f(x, y), p2 = addv(y, k1, h / 2), k2 = f(x + h / 2, p2), p3 = addv(y, k2, h / 2), k3 = f(x + h / 2, p3), p4 = addv(y, k3, h), k4 = f(x + h, p4);
+      const k1 = f(x, y), p2 = addv(y, k1, h / 2), k2 = f(x + h / 2, p2), p3 = addv(y, k2, h / 2), k3 = f(x + h / 2, p3), p4 = addv(y, k3, h), k4 = f(x + h, p4);
       return { y: y.map((v, i) => v + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i])),
         stages: [{ x, y, k: k1, name: 'k₁' }, { x: x + h / 2, y: p2, k: k2, name: 'k₂' }, { x: x + h / 2, y: p3, k: k3, name: 'k₃' }, { x: x + h, y: p4, k: k4, name: 'k₄' }] };
     }
