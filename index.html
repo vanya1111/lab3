@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ЛР №3 — Задача Коші: Ейлер, Хойн, РК4 (варіант 10)</title>
+<style>
+:root{--bd:#cfd4da;--on:#1f77b4}*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#f4f6f8;color:#1b1f24}
+header{padding:10px 18px;background:#1f3a5f;color:#fff}header h1{margin:0;font-size:17px}header small{opacity:.85}
+.wrap{max-width:1250px;margin:0 auto;padding:12px}.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:8px 12px;margin-bottom:8px}
+.grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.grp>b{font-weight:600;color:#445}
+button{font:inherit;padding:5px 11px;border:1px solid var(--bd);border-radius:6px;background:#fff;cursor:pointer}button:hover{background:#eef3f8}button.on{background:var(--on);color:#fff;border-color:var(--on)}
+select,input[type=number],input[type=text]{font:inherit;padding:3px}input[type=text]{min-width:150px}.canv{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:6px;margin-bottom:10px}
+#cv{width:100%;height:min(50vh,430px);display:block}#ecv{width:100%;height:min(30vh,250px);display:block;margin-top:4px}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}[hidden]{display:none!important}.cell{border:1px solid var(--bd);border-radius:6px;overflow:hidden}.cell canvas{width:100%;aspect-ratio:4/3;display:block}
+#status{min-height:20px;color:#27506f;padding:2px 4px;font-family:ui-monospace,monospace;font-size:13px}#mode{color:#445;padding:0 4px 4px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}@media(max-width:850px){.cols,#grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:10px;margin-bottom:10px}.cols .card{margin:0}.card h3{margin:0 0 6px;font-size:14px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #dde;padding:3px 7px;text-align:right}th{background:#eef2f6}td:first-child,th:first-child{text-align:left}
+#tip{position:absolute;display:none;background:rgba(20,25,35,.93);color:#fff;padding:6px 9px;border-radius:6px;font-size:12px;pointer-events:none;z-index:9;line-height:1.45}
+</style></head><body>
+<header><h1>Задача Коші: методи Ейлера, Хойна та Рунге–Кутта 4-го порядку</h1><small>Лабораторна робота №3 · варіант 10 · Танич І. І. (60КР) · y′ = x² − y, y(0) = 0, x ∈ [0; 2]</small></header>
+<div class="wrap">
+ <div class="bar" id="probbox">
+  <div class="grp"><b>Задача:</b><select id="preset"><option value="v10">Варіант 10</option><option value="stab">Тест стійкості y′ = −20y</option><option value="custom">Власна</option></select></div>
+  <div class="grp"><b>y′ =</b><input id="f" type="text"> <b>x₀</b><input id="x0" type="number" step="any" style="width:70px"> <b>y₀</b><input id="y0" type="number" step="any" style="width:70px"> <b>xₖ</b><input id="xe" type="number" step="any" style="width:70px"></div>
+  <div class="grp"><b>точний y(x) (необов.):</b><input id="exact" type="text"><button id="applyP">Застосувати</button></div>
+ </div>
+ <div class="bar" id="lvbox" hidden>
+  <div class="grp"><b>Лотка–Вольтерра:</b> α<input id="lv_alpha" type="number" step="any" value="1" style="width:60px"> β<input id="lv_beta" type="number" step="any" value="0.1" style="width:60px"> γ<input id="lv_gamma" type="number" step="any" value="1.5" style="width:60px"> δ<input id="lv_delta" type="number" step="any" value="0.075" style="width:70px"> x₀<input id="lv_x0" type="number" step="any" value="10" style="width:60px"> y₀<input id="lv_y0" type="number" step="any" value="5" style="width:60px"> T<input id="lv_T" type="number" step="any" value="30" style="width:60px"> n<input id="lv_n" type="number" value="3000" style="width:75px"><button id="applyLV">Застосувати</button></div>
+ </div>
+ <div class="bar">
+  <div class="grp"><b>Кроків n:</b><button data-n="5" class="on">5</button><button data-n="10">10</button><button data-n="20">20</button><input id="nn" type="number" value="5" min="1" max="5000" style="width:70px"></div>
+  <div class="grp" id="methods"></div>
+  <div class="grp"><label><input type="checkbox" id="logErr" checked> лог. вісь похибки</label><label><input type="checkbox" id="stages" checked> k₁…k₄ РК4</label></div>
+ </div>
+ <div class="bar">
+  <div class="grp"><b>Вигляд:</b><button data-view="sol" class="on">Розв’язок і похибка</button><button data-view="grid">6 графіків</button><button data-view="order">Порядок і стійкість</button><button data-view="lv">Бонус: хижак–жертва</button></div>
+  <div class="grp"><b>Анімація:</b><button id="play">▶ Побудова</button><button id="stepB">◀</button><button id="stepF">крок ▶</button><button id="stop">■</button><label>швидкість <input id="speed" type="range" min=".3" max="4" step=".1" value="1"></label></div>
+  <button id="csv">⬇ Експорт CSV</button>
+ </div>
+ <div id="mode"></div><div id="status"></div>
+ <div id="plots" class="canv"><canvas id="cv"></canvas><canvas id="ecv"></canvas></div>
+ <div id="grid" class="canv" hidden></div>
+ <div id="tables">
+  <div class="cols"><div class="card"><h3>Результати для поточного n</h3><div id="info"></div></div>
+   <div class="card" id="t3box"><h3>Похибки для n = 5, 10, 20 (за завданням)</h3><div id="t3"></div></div></div>
+  <div class="card"><h3>Порядок точності: відношення e(h)/e(h/2) за max-похибкою</h3><div id="order"></div></div>
+ </div>
+ <div class="card" id="stabbox" hidden><h3>Стійкість явних методів: y′ = −20y, y(0) = 1, x ∈ [0; 1], крок h = 1/n</h3><div id="stab"></div>
+  <p>Умова стійкості: |R(z)| ≤ 1, z = hλ = −20h. Для Ейлера R = 1 + z, тому потрібно h ≤ 0,1. При n = 5 (h = 0,2) множник −3 — розв’язок «вибухає»; при n = 10 (h = 0,1) множник −1 — незгасаючі осциляції; при n = 20 (h = 0,05) множник 0 — метод стійкий, але вже y₁ = 0 (точне e⁻¹ ≈ 0,37), тобто стійкість ≠ точність. Хойн і РК4 стійкі в більшій області, але при h = 0,2 (z = −4) також нестійкі (R = 5).</p></div>
+ <div class="card" id="lvinfo-card"><div id="lvinfo"></div></div>
+</div>
+<div id="tip"></div>
+<script src="js/ode.js"></script><script src="js/plot.js"></script><script src="js/app.js"></script>
+</body></html>
